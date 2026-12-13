@@ -162,6 +162,8 @@ describe("Tool handler tests via MCP protocol", () => {
           deferBefore: "2024-06-01T00:00:00Z",
           plannedAfter: "2024-01-01T00:00:00Z",
           plannedBefore: "2024-06-01T00:00:00Z",
+          completedAfter: "2024-01-01T00:00:00Z",
+          completedBefore: "2024-06-01T00:00:00Z",
         },
       });
       const parsed = parseResult(result);
@@ -174,6 +176,8 @@ describe("Tool handler tests via MCP protocol", () => {
       expect(scriptArg).toContain("deferBefore");
       expect(scriptArg).toContain("plannedAfter");
       expect(scriptArg).toContain("plannedBefore");
+      expect(scriptArg).toContain("completedAfter");
+      expect(scriptArg).toContain("completedBefore");
     });
 
     it("should list tasks with taskStatus filter", async () => {

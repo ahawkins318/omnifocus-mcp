@@ -154,6 +154,8 @@ export interface ListTasksArgs {
   deferBefore?: string;
   plannedAfter?: string;
   plannedBefore?: string;
+  completedAfter?: string;
+  completedBefore?: string;
   search?: string;
   taskStatus?: "available" | "remaining" | "completed" | "dropped";
   limit?: number;

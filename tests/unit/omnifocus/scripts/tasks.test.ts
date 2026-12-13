@@ -95,6 +95,21 @@ describe("task script builders", () => {
       expect(script).not.toMatch(/t\.plannedDate\s*>\s*_plannedBefore/);
     });
 
+    it("filters completedAfter/completedBefore by completionDate", () => {
+      const script = buildListTasksScript({
+        completedAfter: "2024-01-01T00:00:00Z",
+        completedBefore: "2024-06-01T00:00:00Z",
+      });
+      expect(script).toContain("!t.completionDate || t.completionDate < _completedAfter");
+      expect(script).toContain("!t.completionDate || t.completionDate > _completedBefore");
+    });
+
+    it("rejects invalid filter dates instead of silently matching everything", () => {
+      expect(() => buildListTasksScript({ completedAfter: "last week" })).toThrow("Invalid date for 'completedAfter'");
+      expect(() => buildListTasksScript({ dueBefore: "nope" })).toThrow("Invalid date for 'dueBefore'");
+      expect(() => buildGetTaskCountScript({ completedBefore: "nope" })).toThrow("Invalid date for 'completedBefore'");
+    });
+
     it("should include search filter", () => {
       const script = buildListTasksScript({ search: "groceries" });
       expect(script).toContain("groceries");

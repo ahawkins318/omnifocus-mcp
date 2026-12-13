@@ -19,6 +19,8 @@ const taskFilterLogicFn = `
   var _deferBefore = args.deferBefore ? new Date(args.deferBefore) : null;
   var _plannedAfter = args.plannedAfter ? new Date(args.plannedAfter) : null;
   var _plannedBefore = args.plannedBefore ? new Date(args.plannedBefore) : null;
+  var _completedAfter = args.completedAfter ? new Date(args.completedAfter) : null;
+  var _completedBefore = args.completedBefore ? new Date(args.completedBefore) : null;
   var _searchQuery = args.search ? args.search.toLowerCase() : null;
 
   var tasks = source.filter(function(t) {
@@ -74,6 +76,10 @@ const taskFilterLogicFn = `
     if (_plannedAfter && (!t.effectivePlannedDate || t.effectivePlannedDate < _plannedAfter)) return false;
     if (_plannedBefore && (!t.effectivePlannedDate || t.effectivePlannedDate > _plannedBefore)) return false;
 
+    // Tasks without a completionDate (incomplete or dropped) never match a completion range.
+    if (_completedAfter && (!t.completionDate || t.completionDate < _completedAfter)) return false;
+    if (_completedBefore && (!t.completionDate || t.completionDate > _completedBefore)) return false;
+
     // Filter by search query
     if (_searchQuery) {
       if (t.name.toLowerCase().indexOf(_searchQuery) === -1 && (t.note || "").toLowerCase().indexOf(_searchQuery) === -1) return false;
@@ -82,7 +88,13 @@ const taskFilterLogicFn = `
     return true;
   });`;
 
+const LIST_FILTER_DATE_FIELDS = [
+  "dueAfter", "dueBefore", "deferAfter", "deferBefore",
+  "plannedAfter", "plannedBefore", "completedAfter", "completedBefore",
+];
+
 export function buildListTasksScript(args: ListTasksArgs): string {
+  validateDateArgs(args as unknown as Record<string, unknown>, LIST_FILTER_DATE_FIELDS);
   const argsJson = JSON.stringify(args);
   return `(() => {
   var args = JSON.parse(${JSON.stringify(argsJson)});
@@ -99,6 +111,7 @@ export function buildListTasksScript(args: ListTasksArgs): string {
 }
 
 export function buildGetTaskCountScript(args: ListTasksArgs): string {
+  validateDateArgs(args as unknown as Record<string, unknown>, LIST_FILTER_DATE_FIELDS);
   const argsJson = JSON.stringify(args);
   return `(() => {
   var args = JSON.parse(${JSON.stringify(argsJson)});
