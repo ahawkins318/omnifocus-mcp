@@ -126,16 +126,15 @@ describe("task script builders", () => {
       expect(script).toContain("10");
     });
 
-    it("taskStatus 'available' pins to Task.Status.Available", () => {
+    it("taskStatus 'available' uses isAvailable so next/due tasks are included", () => {
       const script = buildListTasksScript({ taskStatus: "available" });
-      expect(script).toContain("Task.Status.Available");
+      expect(script).toContain("if (!isAvailable(t)) return false;");
       expect(script).toContain('args.taskStatus === "available"');
     });
 
-    it("taskStatus 'remaining' is the union of Available and Blocked", () => {
+    it("taskStatus 'remaining' uses isRemaining so next/due tasks are included", () => {
       const script = buildListTasksScript({ taskStatus: "remaining" });
-      expect(script).toContain("Task.Status.Available");
-      expect(script).toContain("Task.Status.Blocked");
+      expect(script).toContain("if (!isRemaining(t)) return false;");
       expect(script).toContain('args.taskStatus === "remaining"');
     });
 
@@ -691,7 +690,7 @@ describe("task script builders", () => {
     it("should apply filter logic", () => {
       const script = buildGetTaskCountScript({ flagged: true, taskStatus: "available" });
       expect(script).toContain("flagged");
-      expect(script).toContain("Task.Status.Available");
+      expect(script).toContain("isAvailable(t)");
     });
 
     it("should apply date filters", () => {

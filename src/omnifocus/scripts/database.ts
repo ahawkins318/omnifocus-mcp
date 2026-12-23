@@ -3,14 +3,14 @@ import type { DumpDatabaseArgs } from "../../types/omnifocus.js";
 
 export function buildDatabaseSummaryScript(): string {
   return `(() => {
-  var inboxItems = inbox.filter(function(t) { return t.taskStatus === Task.Status.Available; });
+  var inboxItems = inbox.filter(isAvailable);
   var projects = flattenedProjects.filter(function(p) { return p.status === Project.Status.Active; });
   var tagsList = flattenedTags;
   var folders = flattenedFolders;
 
   var allTasks = flattenedTasks;
-  var available = allTasks.filter(function(t) { return t.taskStatus === Task.Status.Available; });
-  // Task.Status is mutually exclusive: a past-due task's status is Overdue, not Available.
+  var available = allTasks.filter(isAvailable);
+  // Task.Status is mutually exclusive: a past-due task's status is Overdue, even if it is also available or blocked.
   var dueSoon = allTasks.filter(function(t) { return t.taskStatus === Task.Status.DueSoon; });
   var overdue = allTasks.filter(function(t) { return t.taskStatus === Task.Status.Overdue; });
   // Match OmniFocus's Flagged perspective and list_tasks(flagged=true): use effectiveFlagged
@@ -133,8 +133,8 @@ export function buildDumpDatabaseScript(args: DumpDatabaseArgs = {}): string {
 
   // Summary
   var allTasks = flattenedTasks;
-  var available = allTasks.filter(function(t) { return t.taskStatus === Task.Status.Available; });
-  // Task.Status is mutually exclusive: a past-due task's status is Overdue, not Available.
+  var available = allTasks.filter(isAvailable);
+  // Task.Status is mutually exclusive: a past-due task's status is Overdue, even if it is also available or blocked.
   var dueSoon = allTasks.filter(function(t) { return t.taskStatus === Task.Status.DueSoon; });
   var overdue = allTasks.filter(function(t) { return t.taskStatus === Task.Status.Overdue; });
   // Match OmniFocus's Flagged perspective and list_tasks(flagged=true): use effectiveFlagged
@@ -147,7 +147,7 @@ export function buildDumpDatabaseScript(args: DumpDatabaseArgs = {}): string {
   });
 
   var summary = {
-    inboxCount: inbox.filter(function(t) { return t.taskStatus === Task.Status.Available; }).length,
+    inboxCount: inbox.filter(isAvailable).length,
     projectCount: flattenedProjects.filter(function(p) { return p.status === Project.Status.Active; }).length,
     tagCount: flattenedTags.length,
     folderCount: flattenedFolders.length,

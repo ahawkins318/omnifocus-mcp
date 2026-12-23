@@ -12,7 +12,7 @@ vi.mock("node:util", () => ({
 }));
 
 // Import after mocking
-const { runOmniJS, runOmniJSJson, runJXA, runJXAJson } = await import("../../../src/omnifocus/executor.js");
+const { runOmniJS, runOmniJSJson, runJXA, runJXAJson, OMNIJS_PRELUDE } = await import("../../../src/omnifocus/executor.js");
 
 describe("runOmniJS", () => {
   beforeEach(() => {
@@ -163,5 +163,21 @@ describe("runJXAJson", () => {
   it("should throw on invalid JSON", async () => {
     mockExecFileAsync.mockResolvedValue({ stdout: "garbage", stderr: "" });
     await expect(runJXAJson("any")).rejects.toThrow("Failed to parse");
+  });
+});
+
+describe("availability helpers", () => {
+  const STATUSES = ["Available", "Blocked", "Completed", "Dropped", "Next", "DueSoon", "Overdue"];
+  const Task = { Status: Object.fromEntries(STATUSES.map((s) => [s, s])) };
+  const { isAvailable, isRemaining } = new Function(
+    "Task", `${OMNIJS_PRELUDE}\nreturn { isAvailable, isRemaining };`,
+  )(Task);
+
+  it("treats everything except completed and dropped as remaining", () => {
+    expect(STATUSES.filter((s) => isRemaining({ taskStatus: s }))).toEqual(["Available", "Blocked", "Next", "DueSoon", "Overdue"]);
+  });
+
+  it("treats next, due soon and overdue tasks as available", () => {
+    expect(STATUSES.filter((s) => isAvailable({ taskStatus: s }))).toEqual(["Available", "Next", "DueSoon", "Overdue"]);
   });
 });

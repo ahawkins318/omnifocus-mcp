@@ -114,7 +114,7 @@ function serializeProject(project) {
     singleActionList: project.containsSingletonActions,
     completedByChildren: project.completedByChildren,
     taskCount: ft.length,
-    remainingTaskCount: ft.filter(function(t) { return t.taskStatus === Task.Status.Available || t.taskStatus === Task.Status.Blocked; }).length,
+    remainingTaskCount: ft.filter(isRemaining).length,
     lastReviewDate: project.lastReviewDate ? project.lastReviewDate.toISOString() : null,
     nextReviewDate: project.nextReviewDate ? project.nextReviewDate.toISOString() : null,
     reviewInterval: ri

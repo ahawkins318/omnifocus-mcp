@@ -20,7 +20,7 @@ describe("database script builders", () => {
 
     it("should count available tasks", () => {
       const script = buildDatabaseSummaryScript();
-      expect(script).toContain("Task.Status.Available");
+      expect(script).toContain("allTasks.filter(isAvailable)");
     });
 
     it("should count due soon and overdue tasks", () => {

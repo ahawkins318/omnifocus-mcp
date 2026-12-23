@@ -55,6 +55,20 @@ describe.skipIf(!LIVE)("Live OmniFocus Tests", () => {
     expect(fetched.id).toBe(task.id);
   });
 
+  it("lists the flagged next step of a sequential project, but not the blocked step after it", async () => {
+    const project = await client.createProject({ name: `${PREFIX} Next project`, sequential: true });
+    createdProjectIds.push(project.id);
+    const first = await client.createTask({ name: `${PREFIX} first`, projectId: project.id, flagged: true });
+    const second = await client.createTask({ name: `${PREFIX} second`, projectId: project.id, flagged: true });
+    expect((await client.getTask(first.id)).taskStatus).toBe("next");
+
+    const base = { projectId: project.id, flagged: true };
+    const ids = async (args: object) => (await client.listTasks({ ...base, ...args })).map((t) => t.id);
+    expect(await ids({ taskStatus: "available" })).toEqual([first.id]);
+    expect(await ids({ available: true })).toEqual([first.id]);
+    expect(await ids({ taskStatus: "remaining" })).toEqual([first.id, second.id]);
+  });
+
   it("should create and get a project", async () => {
     const project = await client.createProject({ name: `${PREFIX} Test project` });
     createdProjectIds.push(project.id);

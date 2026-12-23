@@ -7,11 +7,20 @@ import { logger } from "../utils/logger.js";
 const execFileAsync = promisify(execFile);
 
 /** OmniJS helper functions prepended to every script */
-const OMNIJS_PRELUDE = `function byId(collection, id) {
+export const OMNIJS_PRELUDE = `function byId(collection, id) {
   for (var i = 0; i < collection.length; i++) {
     if (collection[i].id && collection[i].id.primaryKey === id) return collection[i];
   }
   return null;
+}
+function isRemaining(t) {
+  return t.taskStatus !== Task.Status.Completed && t.taskStatus !== Task.Status.Dropped;
+}
+// Trusts OmniFocus's status as-is: DueSoon/Overdue can mask a blocked or deferred task.
+function isAvailable(t) {
+  var s = t.taskStatus;
+  return s === Task.Status.Available || s === Task.Status.Next
+    || s === Task.Status.DueSoon || s === Task.Status.Overdue;
 }`;
 
 /** Promise-based mutex: serializes osascript calls to avoid Apple Events races */
