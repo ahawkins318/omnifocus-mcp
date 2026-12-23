@@ -28,7 +28,7 @@ const batchTaskItemSchema: z.ZodType<any> = z.lazy(() =>
 export function registerTaskTools(server: McpServer, client: OmniFocusClient): void {
   server.tool(
     "list_tasks",
-    "List tasks from OmniFocus with optional filters for status, flags, tags, projects, date ranges, and text search",
+    "List tasks from OmniFocus with optional filters for status, flags, tags, projects, folders, date ranges, and text search",
     {
       completed: z.boolean().optional().describe("Filter by completion status"),
       flagged: z.boolean().optional().describe("Filter by flagged status"),
@@ -36,6 +36,8 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       inInbox: z.boolean().optional().describe("Only show inbox tasks"),
       projectId: z.string().optional().describe("Filter by project ID"),
       projectName: z.string().optional().describe("Filter by project name"),
+      folderId: z.string().optional().describe("Filter by folder ID, including subfolders"),
+      folderName: z.string().optional().describe("Filter by exact folder name, including subfolders"),
       tagNames: z.array(z.string()).optional().describe("Filter by tag names (all must match)"),
       dueAfter: z.string().optional().describe("Filter tasks due after this ISO date"),
       dueBefore: z.string().optional().describe("Filter tasks due before this ISO date"),
@@ -495,6 +497,8 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       inInbox: z.boolean().optional().describe("Only count inbox tasks"),
       projectId: z.string().optional().describe("Filter by project ID"),
       projectName: z.string().optional().describe("Filter by project name"),
+      folderId: z.string().optional().describe("Filter by folder ID, including subfolders"),
+      folderName: z.string().optional().describe("Filter by exact folder name, including subfolders"),
       tagNames: z.array(z.string()).optional().describe("Filter by tag names (all must match)"),
       dueAfter: z.string().optional().describe("Filter tasks due after this ISO date"),
       dueBefore: z.string().optional().describe("Filter tasks due before this ISO date"),

@@ -213,6 +213,18 @@ describe("Tool handler tests via MCP protocol", () => {
       expect(scriptArg).toContain("proj-123");
     });
 
+    it("should list tasks with folder filters", async () => {
+      mockRunOmniJSJson.mockResolvedValue([mockTask]);
+      await client.callTool({
+        name: "list_tasks",
+        arguments: { folderId: "folder-123", folderName: "Tech" },
+      });
+
+      const scriptArg = mockRunOmniJSJson.mock.calls[0][0];
+      expect(scriptArg).toContain("folder-123");
+      expect(scriptArg).toContain("Tech");
+    });
+
     it("should list tasks with tagNames filter", async () => {
       mockRunOmniJSJson.mockResolvedValue([mockTask]);
       await client.callTool({

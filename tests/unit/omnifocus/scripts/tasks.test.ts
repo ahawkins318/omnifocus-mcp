@@ -110,6 +110,39 @@ describe("task script builders", () => {
       expect(() => buildGetTaskCountScript({ completedBefore: "nope" })).toThrow("Invalid date for 'completedBefore'");
     });
 
+    describe("folder filter", () => {
+      const project = (id: string) => ({ id: { primaryKey: id } });
+      const folder = (id: string, name: string, projectIds: string[]) =>
+        ({ id: { primaryKey: id }, name, flattenedProjects: projectIds.map(project) });
+      // flattenedProjects already spans subfolders, so Tech includes NAS's project
+      const flattenedFolders = [
+        folder("f-tech", "Tech", ["p-misc", "p-nas"]),
+        folder("f-nas", "NAS", ["p-nas"]),
+        folder("f-house", "House", ["p-house"]),
+      ];
+      const flattenedTasks = [
+        { containingProject: project("p-misc") },
+        { containingProject: project("p-nas") },
+        { containingProject: project("p-house") },
+        { containingProject: null },
+      ];
+      const count = (args: object) => {
+        const run = new Function("flattenedFolders", "flattenedTasks", `return ${buildGetTaskCountScript(args)}`);
+        return JSON.parse(run(flattenedFolders, flattenedTasks)).count;
+      };
+
+      it("matches tasks in the folder and its subfolders by ID or name", () => {
+        expect(count({ folderId: "f-tech" })).toBe(2);
+        expect(count({ folderName: "Tech" })).toBe(2);
+        expect(count({ folderName: "NAS" })).toBe(1);
+        expect(count({})).toBe(4);
+      });
+
+      it("throws when the folder doesn't exist instead of returning nothing", () => {
+        expect(() => count({ folderName: "Nope" })).toThrow("Folder not found: Nope");
+      });
+    });
+
     it("should include search filter", () => {
       const script = buildListTasksScript({ search: "groceries" });
       expect(script).toContain("groceries");

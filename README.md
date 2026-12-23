@@ -158,7 +158,7 @@ No data leaves your machine — all communication happens locally via `osascript
 
 | Tool | Description |
 |------|-------------|
-| `list_tasks` | List tasks with filters for status, flags, tags, projects, date ranges, and text search |
+| `list_tasks` | List tasks with filters for status, flags, tags, projects, folders, date ranges, and text search |
 | `get_task` | Get task details by ID, optionally including subtask hierarchy |
 | `create_task` | Create a task in inbox or a project, with tags, dates, and recurrence |
 | `update_task` | Update task properties (name, note, dates, flags, recurrence) |

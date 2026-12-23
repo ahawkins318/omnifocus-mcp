@@ -147,6 +147,8 @@ export interface ListTasksArgs {
   inInbox?: boolean;
   projectId?: string;
   projectName?: string;
+  folderId?: string;
+  folderName?: string;
   tagNames?: string[];
   dueAfter?: string;
   dueBefore?: string;

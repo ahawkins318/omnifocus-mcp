@@ -23,6 +23,19 @@ const taskFilterLogicFn = `
   var _completedBefore = args.completedBefore ? new Date(args.completedBefore) : null;
   var _searchQuery = args.search ? args.search.toLowerCase() : null;
 
+  // Project IDs inside the requested folder, including its subfolders
+  var _folderProjectIds = null;
+  if (args.folderId || args.folderName) {
+    var _folders = flattenedFolders.filter(function(f) {
+      return (!args.folderId || f.id.primaryKey === args.folderId) && (!args.folderName || f.name === args.folderName);
+    });
+    if (_folders.length === 0) throw new Error("Folder not found: " + (args.folderId || args.folderName));
+    _folderProjectIds = {};
+    _folders.forEach(function(f) {
+      f.flattenedProjects.forEach(function(p) { _folderProjectIds[p.id.primaryKey] = true; });
+    });
+  }
+
   var tasks = source.filter(function(t) {
     // Filter by taskStatus
     if (args.taskStatus === "available") {
@@ -54,6 +67,11 @@ const taskFilterLogicFn = `
     // Filter by project name
     if (args.projectName) {
       if (!t.containingProject || t.containingProject.name !== args.projectName) return false;
+    }
+
+    // Filter by folder
+    if (_folderProjectIds) {
+      if (!t.containingProject || !_folderProjectIds[t.containingProject.id.primaryKey]) return false;
     }
 
     // Filter by tag names
