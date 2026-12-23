@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { OmniFocusClient } from "../omnifocus/client.js";
 import { formatMcpError } from "../utils/errors.js";
+import { formatTaskList } from "../utils/format.js";
 import { DESTRUCTIVE, READ_ONLY, WRITE } from "./annotations.js";
 
 export function registerProjectTools(server: McpServer, client: OmniFocusClient): void {
@@ -230,12 +231,13 @@ export function registerProjectTools(server: McpServer, client: OmniFocusClient)
     {
       projectId: z.string().describe("The project ID"),
       includeCompleted: z.boolean().optional().describe("Include completed/dropped tasks (default false)"),
+      compact: z.boolean().optional().describe("Return only key fields, one task per line, with notes cut to 200 characters. Best for scanning long lists; use get_task for full details."),
     },
     READ_ONLY,
     async (args) => {
       try {
         const tasks = await client.getProjectTasks(args);
-        return { content: [{ type: "text" as const, text: JSON.stringify(tasks, null, 2) }] };
+        return { content: [{ type: "text" as const, text: formatTaskList(tasks, args.compact) }] };
       } catch (error) {
         const { message } = formatMcpError(error);
         return { content: [{ type: "text" as const, text: message }], isError: true };

@@ -213,6 +213,17 @@ describe("Tool handler tests via MCP protocol", () => {
       expect(scriptArg).toContain("proj-123");
     });
 
+    it("puts one task per line in compact mode", async () => {
+      const compactTasks = [{ id: "a", name: "A", status: "next" }, { id: "b", name: "B", status: "next" }];
+      for (const [name, args] of [["list_tasks", {}], ["get_project_tasks", { projectId: "p" }]] as const) {
+        mockRunOmniJSJson.mockResolvedValue(compactTasks);
+        const result = await client.callTool({ name, arguments: { ...args, compact: true } });
+        const { text } = (result.content as Array<{ text: string }>)[0];
+        expect(text.split("\n")).toHaveLength(4);
+        expect(JSON.parse(text)).toEqual(compactTasks);
+      }
+    });
+
     it("should list tasks with folder filters", async () => {
       mockRunOmniJSJson.mockResolvedValue([mockTask]);
       await client.callTool({

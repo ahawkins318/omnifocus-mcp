@@ -10,6 +10,23 @@ export type TaskStatus =
   | "overdue"
   | "unknown";
 
+/** Returned instead of TaskJSON when `compact` is set; empty fields are omitted. */
+export interface CompactTaskJSON {
+  id: string;
+  name: string;
+  status: TaskStatus;
+  project?: string;
+  parent?: string;
+  tags?: string[];
+  flagged?: true;
+  due?: string;
+  defer?: string;
+  planned?: string;
+  completed?: string;
+  hasChildren?: true;
+  note?: string;
+}
+
 export interface TaskJSON {
   id: string;
   name: string;
@@ -160,6 +177,7 @@ export interface ListTasksArgs {
   completedBefore?: string;
   search?: string;
   taskStatus?: "available" | "remaining" | "completed" | "dropped";
+  compact?: boolean;
   limit?: number;
   offset?: number;
 }
@@ -274,6 +292,7 @@ export interface UpdateProjectArgs {
 export interface GetProjectTasksArgs {
   projectId: string;
   includeCompleted?: boolean;
+  compact?: boolean;
 }
 
 export interface CreateFolderArgs {

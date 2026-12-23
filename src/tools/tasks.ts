@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { OmniFocusClient } from "../omnifocus/client.js";
 import { formatMcpError } from "../utils/errors.js";
+import { formatTaskList } from "../utils/format.js";
 import { DESTRUCTIVE, READ_ONLY, WRITE } from "./annotations.js";
 
 const repetitionRuleSchema = z.object({
@@ -49,6 +50,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
       completedBefore: z.string().optional().describe("Filter tasks completed before this ISO date"),
       search: z.string().optional().describe("Full-text search in task name and note"),
       taskStatus: z.enum(["available", "remaining", "completed", "dropped"]).optional().describe("Filter by task status"),
+      compact: z.boolean().optional().describe("Return only key fields, one task per line, with notes cut to 200 characters. Best for scanning long lists; use get_task for full details."),
       limit: z.number().min(1).max(1000).optional().describe("Maximum results (default 100)"),
       offset: z.number().min(0).optional().describe("Skip this many results"),
     },
@@ -56,7 +58,7 @@ export function registerTaskTools(server: McpServer, client: OmniFocusClient): v
     async (args) => {
       try {
         const tasks = await client.listTasks(args);
-        return { content: [{ type: "text" as const, text: JSON.stringify(tasks, null, 2) }] };
+        return { content: [{ type: "text" as const, text: formatTaskList(tasks, args.compact) }] };
       } catch (error) {
         const { message } = formatMcpError(error);
         return { content: [{ type: "text" as const, text: message }], isError: true };

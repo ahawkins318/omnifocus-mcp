@@ -1,4 +1,4 @@
-import { serializeProjectFn, serializeTaskFn } from "../serializers.js";
+import { serializeProjectFn, serializeTaskFn, serializeTaskCompactFn } from "../serializers.js";
 import type { ListProjectsArgs, CreateProjectArgs, UpdateProjectArgs, GetProjectTasksArgs } from "../../types/omnifocus.js";
 import { validateDateArgs } from "../../utils/dates.js";
 
@@ -243,6 +243,7 @@ export function buildGetProjectTasksScript(args: GetProjectTasksArgs): string {
   return `(() => {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskFn}
+  ${serializeTaskCompactFn}
 
   var project = byId(flattenedProjects, args.projectId);
   if (!project) throw new Error("Project not found: " + args.projectId);
@@ -252,6 +253,6 @@ export function buildGetProjectTasksScript(args: GetProjectTasksArgs): string {
     tasks = tasks.filter(function(t) { return t.taskStatus !== Task.Status.Completed && t.taskStatus !== Task.Status.Dropped; });
   }
 
-  return JSON.stringify(tasks.map(serializeTask));
+  return JSON.stringify(tasks.map(args.compact ? serializeTaskCompact : serializeTask));
 })()`;
 }

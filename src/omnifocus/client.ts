@@ -45,6 +45,7 @@ import type {
   DatabaseSummaryJSON,
   DatabaseDumpJSON,
   TaskJSON,
+  CompactTaskJSON,
   TaskWithChildrenJSON,
   ProjectJSON,
   FolderJSON,
@@ -118,12 +119,15 @@ export class OmniFocusClient {
 
   // ─── Tasks ─────────────────────────────────────────────────────────
 
-  async listTasks(args: ListTasksArgs = {}): Promise<TaskJSON[]> {
+  async listTasks(args: ListTasksArgs & { compact: true }): Promise<CompactTaskJSON[]>;
+  async listTasks(args?: ListTasksArgs & { compact?: false }): Promise<TaskJSON[]>;
+  async listTasks(args: ListTasksArgs): Promise<TaskJSON[] | CompactTaskJSON[]>;
+  async listTasks(args: ListTasksArgs = {}): Promise<TaskJSON[] | CompactTaskJSON[]> {
     const cacheKey = `tasks:list:${JSON.stringify(args)}`;
-    const cached = this.cache.get<TaskJSON[]>(cacheKey);
+    const cached = this.cache.get<TaskJSON[] | CompactTaskJSON[]>(cacheKey);
     if (cached) return cached;
 
-    const result = await runOmniJSJson<TaskJSON[]>(buildListTasksScript(args));
+    const result = await runOmniJSJson<TaskJSON[] | CompactTaskJSON[]>(buildListTasksScript(args));
     this.cache.set(cacheKey, result, config.cacheTTL.tasks);
     return result;
   }
@@ -339,12 +343,15 @@ export class OmniFocusClient {
     return result;
   }
 
-  async getProjectTasks(args: GetProjectTasksArgs): Promise<TaskJSON[]> {
+  async getProjectTasks(args: GetProjectTasksArgs & { compact: true }): Promise<CompactTaskJSON[]>;
+  async getProjectTasks(args: GetProjectTasksArgs & { compact?: false }): Promise<TaskJSON[]>;
+  async getProjectTasks(args: GetProjectTasksArgs): Promise<TaskJSON[] | CompactTaskJSON[]>;
+  async getProjectTasks(args: GetProjectTasksArgs): Promise<TaskJSON[] | CompactTaskJSON[]> {
     const cacheKey = `projects:tasks:${JSON.stringify(args)}`;
-    const cached = this.cache.get<TaskJSON[]>(cacheKey);
+    const cached = this.cache.get<TaskJSON[] | CompactTaskJSON[]>(cacheKey);
     if (cached) return cached;
 
-    const result = await runOmniJSJson<TaskJSON[]>(buildGetProjectTasksScript(args));
+    const result = await runOmniJSJson<TaskJSON[] | CompactTaskJSON[]>(buildGetProjectTasksScript(args));
     this.cache.set(cacheKey, result, config.cacheTTL.tasks);
     return result;
   }

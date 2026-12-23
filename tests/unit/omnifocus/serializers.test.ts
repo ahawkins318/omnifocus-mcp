@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   serializeTaskFn,
+  serializeTaskCompactFn,
   serializeTaskWithChildrenFn,
   serializeProjectFn,
   serializeFolderFn,
@@ -88,6 +89,40 @@ describe("serializer templates", () => {
   });
 
   // ─── serializeTaskWithChildrenFn ────────────────────────────────
+
+  describe("serializeTaskCompactFn", () => {
+    const status = { Available: "a", Blocked: "b", Completed: "c", Dropped: "d", Next: "n", DueSoon: "s", Overdue: "o" };
+    const compact = (task: object) => new Function("Task", "task", `${serializeTaskFn}${serializeTaskCompactFn}
+      return serializeTaskCompact(task);`)({ Status: status, RepetitionMethod: {} }, task);
+    const project = { id: { primaryKey: "p1" }, name: "Misc" };
+    const base = {
+      id: { primaryKey: "t1" }, name: "Task", note: "", taskStatus: "n", tags: [], effectiveFlagged: false,
+      containingProject: project, parent: project, hasChildren: false,
+    };
+
+    it("omits empty fields and the project's root task as parent", () => {
+      expect(compact(base)).toEqual({ id: "t1", name: "Task", status: "next", project: "Misc" });
+    });
+
+    it("includes the fields that are set, using effective dates", () => {
+      const date = new Date("2026-01-02T00:00:00.000Z");
+      expect(compact({
+        ...base, parent: { id: { primaryKey: "g1" }, name: "Group" }, tags: [{ name: "quick" }], effectiveFlagged: true,
+        effectiveDueDate: date, effectiveDeferDate: date, effectivePlannedDate: date, note: "short",
+      })).toEqual({
+        id: "t1", name: "Task", status: "next", project: "Misc", parent: "Group", tags: ["quick"], flagged: true,
+        due: date.toISOString(), defer: date.toISOString(), planned: date.toISOString(), note: "short",
+      });
+    });
+
+    it("marks a long note as truncated", () => {
+      expect(compact({ ...base, note: "x".repeat(201) }).note).toBe("x".repeat(200) + "… [truncated]");
+    });
+
+    it("handles inbox tasks", () => {
+      expect(compact({ ...base, containingProject: null, parent: null })).toEqual({ id: "t1", name: "Task", status: "next" });
+    });
+  });
 
   describe("serializeTaskWithChildrenFn", () => {
     it("should call serializeTask", () => {

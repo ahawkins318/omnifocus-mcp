@@ -64,6 +64,26 @@ function serializeTask(task) {
   };
 }`;
 
+/** Short form for scanning long lists: empty fields are omitted, dates are effective. Requires serializeTaskFn. */
+export const serializeTaskCompactFn = `
+function serializeTaskCompact(task) {
+  var maxNote = 200;
+  var cp = task.containingProject;
+  var result = { id: task.id.primaryKey, name: task.name, status: _taskStatusMap[task.taskStatus] || "unknown" };
+  if (cp) result.project = cp.name;
+  // A top-level task's parent is the project's own root task, which shares the project's ID
+  if (task.parent && !(cp && task.parent.id.primaryKey === cp.id.primaryKey)) result.parent = task.parent.name;
+  if (task.tags.length > 0) result.tags = task.tags.map(function(t) { return t.name; });
+  if (task.effectiveFlagged) result.flagged = true;
+  if (task.effectiveDueDate) result.due = task.effectiveDueDate.toISOString();
+  if (task.effectiveDeferDate) result.defer = task.effectiveDeferDate.toISOString();
+  if (task.effectivePlannedDate) result.planned = task.effectivePlannedDate.toISOString();
+  if (task.completionDate) result.completed = task.completionDate.toISOString();
+  if (task.hasChildren) result.hasChildren = true;
+  if (task.note) result.note = task.note.length > maxNote ? task.note.slice(0, maxNote) + "… [truncated]" : task.note;
+  return result;
+}`;
+
 export const serializeTaskWithChildrenFn = `
 function serializeTaskWithChildren(task, depth, maxDepth) {
   var result = serializeTask(task);

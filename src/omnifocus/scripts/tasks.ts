@@ -1,4 +1,4 @@
-import { serializeTaskFn, serializeTaskWithChildrenFn, serializeTaskNotificationFn, serializeProjectFn } from "../serializers.js";
+import { serializeTaskFn, serializeTaskCompactFn, serializeTaskWithChildrenFn, serializeTaskNotificationFn, serializeProjectFn } from "../serializers.js";
 import type { ListTasksArgs, CreateTaskArgs, UpdateTaskArgs, GetTaskArgs, MoveTasksArgs, DuplicateTasksArgs, SetTaskTagsArgs, AddTaskNotificationArgs, BatchCreateTasksArgs, BatchDeleteTasksArgs, BatchCompleteTasksArgs } from "../../types/omnifocus.js";
 import { validateDateArgs } from "../../utils/dates.js";
 
@@ -117,6 +117,7 @@ export function buildListTasksScript(args: ListTasksArgs): string {
   return `(() => {
   var args = JSON.parse(${JSON.stringify(argsJson)});
   ${serializeTaskFn}
+  ${serializeTaskCompactFn}
   ${taskFilterLogicFn}
 
   // Pagination
@@ -124,7 +125,7 @@ export function buildListTasksScript(args: ListTasksArgs): string {
   var limit = args.limit || 100;
   tasks = tasks.slice(offset, offset + limit);
 
-  return JSON.stringify(tasks.map(serializeTask));
+  return JSON.stringify(tasks.map(args.compact ? serializeTaskCompact : serializeTask));
 })()`;
 }
 

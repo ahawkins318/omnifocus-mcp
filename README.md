@@ -158,7 +158,7 @@ No data leaves your machine — all communication happens locally via `osascript
 
 | Tool | Description |
 |------|-------------|
-| `list_tasks` | List tasks with filters for status, flags, tags, projects, folders, date ranges, and text search |
+| `list_tasks` | List tasks with filters for status, flags, tags, projects, folders, date ranges, and text search. `compact: true` returns only key fields |
 | `get_task` | Get task details by ID, optionally including subtask hierarchy |
 | `create_task` | Create a task in inbox or a project, with tags, dates, and recurrence |
 | `update_task` | Update task properties (name, note, dates, flags, recurrence) |
@@ -194,7 +194,7 @@ No data leaves your machine — all communication happens locally via `osascript
 | `drop_project` | Mark a project as dropped (cancelled) |
 | `move_project` | Move a project to a different folder |
 | `delete_project` | Permanently delete a project |
-| `get_project_tasks` | Get all tasks in a project |
+| `get_project_tasks` | Get all tasks in a project. `compact: true` returns only key fields |
 | `get_review_queue` | Get projects due for review |
 | `mark_reviewed` | Mark a project as reviewed |
 
